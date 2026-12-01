@@ -77,7 +77,7 @@ services:
       start_period: 10s
 
   redis:
-    image: redis:8@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+    image: redis:8@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
     <<: *hardened
     # The entrypoint chowns /data and drops to the redis user with setpriv, which also needs SETPCAP to
     # narrow the capability bounding set (found by starting the image with cap_drop ALL: without it the
@@ -133,7 +133,7 @@ services:
   # Same image digest, AOF and healthcheck as above; the application reads it from
   # CLAVARIS_REDIS_COUNTERS_HOST below, and falls back to the sessions' Redis when that is unset.
   redis-counters:
-    image: redis:8@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+    image: redis:8@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
     <<: *hardened
     cap_add:
       - CHOWN
