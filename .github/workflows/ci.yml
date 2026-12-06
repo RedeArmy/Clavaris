@@ -416,10 +416,13 @@ jobs:
       - name: Run doc consistency checks
         run: ./scripts/check-doc-consistency.sh
 
-      # TD-PROC-037: the image build fetches its own Maven, verified against a checksum kept in
-      # maven-wrapper.properties. Static, so this job does not depend on the network it guards.
+      # TD-PROC-037: the image build fetches its own Maven, verified against the checksum recorded for
+      # that version in .mvn/maven-distribution.sha256 (not in maven-wrapper.properties, which Dependabot
+      # rewrites and strips). A Maven bump without its line fails here, naming it. Static, so this job
+      # does not depend on the network it guards; test-fetch-maven.sh uses a stand-in curl.
       - name: Check the image build's Maven distribution
         run: |
+          ./scripts/test-fetch-maven.sh
           ./scripts/test-check-maven-distribution.sh
           ./scripts/check-maven-distribution.sh
 
@@ -527,7 +530,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/maven
-          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties', 'scripts/fetch-maven.sh') }}
+          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties', '.mvn/maven-distribution.sha256', 'scripts/fetch-maven.sh') }}
 
       - name: Fetch Maven
         if: steps.maven-dist.outputs.cache-hit != 'true'
