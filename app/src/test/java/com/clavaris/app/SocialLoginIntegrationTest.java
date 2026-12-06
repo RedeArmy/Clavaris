@@ -279,9 +279,7 @@ class SocialLoginIntegrationTest extends RedisBackedIntegrationTest {
         browser.postForm(
             URI.create(pausedAt),
             "_csrf=" + csrfOf(page.body()) + "&username=" + urlEncode("short_login"));
-    assertThat(chosen.statusCode()).isEqualTo(302);
-    assertThat(chosen.headers().firstValue("Location").orElseThrow())
-        .endsWith("/o/" + organizationId + "/login?authenticated");
+    assertThat(redirectLocation(chosen)).endsWith("/o/" + organizationId + "/login?authenticated");
     assertThat(
             jdbcTemplate.queryForObject(
                 "select username from accounts where organization_id = ?",
@@ -315,22 +313,24 @@ class SocialLoginIntegrationTest extends RedisBackedIntegrationTest {
             baseUri("/o/" + organizationId + "/login/social/github"),
             "https",
             "clavaris.example.test");
-    assertThat(entry.statusCode()).isEqualTo(302);
-    final String authorizationRedirect = entry.headers().firstValue("Location").orElseThrow();
-    // The fix already worked by this point - sendRedirect()'s own relative-to-absolute resolution
-    // used the forwarded host above, so this Location is already
-    // "https://clavaris.example.test/oauth2/authorization/github", not a real, connectable
-    // address. Only the path is real; reissue the next hop against this test server's own actual
-    // port, still carrying the same forwarded headers, exactly as Caddy would on every hop, not
-    // only the first.
+    // Spring Boot 4.2 redirects with a RELATIVE Location (server.tomcat.servlet.use-relative-
+    // redirects now defaults to true; 4.1 resolved it to an absolute URL on the forwarded host) and
+    // Spring Framework 7.1 answers 303 rather than 302 behind forwarded headers. Both are valid for
+    // a
+    // client that follows with GET, so this accepts either status and resolves the Location against
+    // the URL it was asked for. Whether the forwarded host is honoured is proved where it matters,
+    // by the redirect_uri below, not by the shape of this hop.
+    final String authorizationRedirect = redirectLocation(entry);
+    // Only the path is real here; reissue the next hop against this test server's own actual port,
+    // still carrying the same forwarded headers, exactly as Caddy would on every hop, not only the
+    // first.
     final URI authorizationRedirectUri = URI.create(authorizationRedirect);
     assertThat(authorizationRedirectUri.getPath()).isEqualTo("/oauth2/authorization/github");
 
     final HttpResponse<String> toProvider =
         client.getWithForwardedHeaders(
             baseUri(authorizationRedirectUri.getPath()), "https", "clavaris.example.test");
-    assertThat(toProvider.statusCode()).isEqualTo(302);
-    final String providerUrl = toProvider.headers().firstValue("Location").orElseThrow();
+    final String providerUrl = redirectLocation(toProvider);
 
     final String redirectUri = queryParam(providerUrl, "redirect_uri");
     assertThat(redirectUri)
@@ -353,8 +353,7 @@ class SocialLoginIntegrationTest extends RedisBackedIntegrationTest {
     final HttpResponse<String> entry =
         client.get(baseUri("/o/" + organizationId + "/login/social/github"));
 
-    assertThat(entry.statusCode()).isEqualTo(302);
-    assertThat(entry.headers().firstValue("Location").orElseThrow())
+    assertThat(redirectLocation(entry))
         .contains("/o/" + organizationId + "/login?socialLoginError");
 
     final Integer accountCount =
@@ -542,7 +541,7 @@ class SocialLoginIntegrationTest extends RedisBackedIntegrationTest {
 
     assertThat(requested.statusCode())
         .as("body: %s", requested.body().replaceAll("(?s)<head>.*?</head>", ""))
-        .isEqualTo(302);
+        .isIn(302, 303);
     assertThat(requested.headers().firstValue("Location").orElseThrow())
         .contains("emailChangeRequested");
     verify(mailSender)
@@ -586,12 +585,10 @@ class SocialLoginIntegrationTest extends RedisBackedIntegrationTest {
         browser.postForm(
             baseUri("/o/" + organizationId + "/account/connections/github/connect"),
             "_csrf=" + csrfOf(page));
-    assertThat(connect.statusCode()).isEqualTo(302);
-    final String authorization = connect.headers().firstValue("Location").orElseThrow();
+    final String authorization = redirectLocation(connect);
     assertThat(authorization).contains("/oauth2/authorization/github");
     final HttpResponse<String> toProvider = browser.get(URI.create(authorization));
-    final String state =
-        queryParam(toProvider.headers().firstValue("Location").orElseThrow(), "state");
+    final String state = queryParam(redirectLocation(toProvider), "state");
     return finishGitHubLogin(browser, state);
   }
 
@@ -619,17 +616,18 @@ class SocialLoginIntegrationTest extends RedisBackedIntegrationTest {
       throws IOException, InterruptedException {
     final HttpResponse<String> entry =
         client.get(baseUri(tenantOrPlatformPath + "/login/social/github"));
-    assertThat(entry.statusCode()).isEqualTo(302);
-    final String authorizationRedirect = entry.headers().firstValue("Location").orElseThrow();
+    final String authorizationRedirect = redirectLocation(entry);
     assertThat(authorizationRedirect).contains("/oauth2/authorization/github");
 
-    // sendRedirect() resolves a relative Location to an absolute one per the servlet spec, so
-    // authorizationRedirect (and the callback URL below) already carry the full scheme+host —
-    // wrapping them in baseUri(...) again would double-prepend it.
+    // redirectLocation() resolves the Location against the URL it answered, so
+    // authorizationRedirect
+    // (and the callback URL below) carry the full scheme+host whether the server sent a relative
+    // or an absolute one (4.2 sends relative) - wrapping them in baseUri(...) again would
+    // double-prepend it.
     final HttpResponse<String> toProvider = client.get(URI.create(authorizationRedirect));
     assertThat(toProvider.statusCode())
         .as("toProvider headers=%s body=%s", toProvider.headers().map(), toProvider.body())
-        .isEqualTo(302);
+        .isIn(302, 303);
     final String providerUrl = toProvider.headers().firstValue("Location").orElseThrow();
     assertThat(providerUrl).contains("/login/oauth/authorize");
     final String state = queryParam(providerUrl, "state");
@@ -650,8 +648,7 @@ class SocialLoginIntegrationTest extends RedisBackedIntegrationTest {
                 baseUri("/login/oauth2/code/github").toString()
                     + "?code=stub-authorization-code&state="
                     + urlEncode(state)));
-    assertThat(callback.statusCode()).isEqualTo(302);
-    return callback.headers().firstValue("Location").orElseThrow();
+    return redirectLocation(callback);
   }
 
   private String requestPlatformAccessToken(final String scope)
@@ -742,11 +739,35 @@ class SocialLoginIntegrationTest extends RedisBackedIntegrationTest {
             .build();
     final HttpResponse<Void> response =
         httpClient.send(register, HttpResponse.BodyHandlers.discarding());
-    assertThat(response.statusCode()).isEqualTo(302);
+    assertRedirect(response);
   }
 
   private URI baseUri(final String path) {
     return URI.create("http://localhost:" + port + path);
+  }
+
+  /**
+   * The response is a redirect a client follows with GET: 302 or 303. Spring Framework 7.1 answers
+   * 303 behind forwarded headers and 302 otherwise, and both mean the same to a browser.
+   */
+  private static void assertRedirect(final HttpResponse<?> response) {
+    assertThat(response.statusCode())
+        .as("a redirect (302 or 303), body: %s", response.body())
+        .isIn(302, 303);
+  }
+
+  /**
+   * Where a redirect points, as an absolute URL. Spring Boot 4.2 sends a relative Location ({@code
+   * server.tomcat.servlet.use-relative-redirects} defaults to true), which a browser resolves
+   * against the URL it asked for; so does this, instead of assuming the server did it.
+   */
+  private static String redirectLocation(final HttpResponse<?> response) {
+    assertRedirect(response);
+    return response
+        .request()
+        .uri()
+        .resolve(response.headers().firstValue("Location").orElseThrow())
+        .toString();
   }
 
   private static String urlEncode(final String value) {
