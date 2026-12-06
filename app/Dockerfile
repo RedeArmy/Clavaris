@@ -10,6 +10,7 @@ WORKDIR /workspace
 # Only what the Maven fetch needs first: the distribution below is fetched in a layer that depends on
 # nothing else, so a change to any source file does not invalidate it.
 COPY .mvn/wrapper/maven-wrapper.properties /tmp/maven-wrapper.properties
+COPY .mvn/maven-distribution.sha256 /tmp/maven-distribution.sha256
 COPY scripts/fetch-maven.sh /tmp/fetch-maven.sh
 
 # TD-ARCH-006: a pinned Maven, not `apt-get install maven` — that installed whatever version apt's
@@ -23,8 +24,10 @@ COPY scripts/fetch-maven.sh /tmp/fetch-maven.sh
 # eviction). Central rate-limits shared runner addresses, and a pull request failed with HTTP 429
 # before any compilation while every test job was green. scripts/fetch-maven.sh fetches the .tar.gz
 # instead, here, in a layer of its own that the layer cache keeps: retried with a growing wait, from
-# Central first and then from two other hosts, and used only if it matches distributionTarGzSha256Sum
-# in the properties file (the CI jobs that need Maven run the same script). The build then runs this
+# Central first and then from two other hosts, and used only if it matches the checksum recorded for
+# that version in .mvn/maven-distribution.sha256 (the CI jobs that need Maven run the same script; the
+# checksum is not in the wrapper's properties because Dependabot rewrites that file and drops it).
+# A version with no checksum line stops the build before any download. The build then runs this
 # Maven directly and never downloads one of its own. curl comes from apt, with its own retries, as the
 # runtime stage below already does.
 ARG MAVEN_FETCH_BACKOFF_SECONDS=10
@@ -33,6 +36,7 @@ RUN set -eu; \
     apt-get -o Acquire::Retries=5 install -y --no-install-recommends curl; \
     rm -rf /var/lib/apt/lists/*; \
     MAVEN_PROPERTIES=/tmp/maven-wrapper.properties \
+    MAVEN_CHECKSUMS=/tmp/maven-distribution.sha256 \
     MAVEN_FETCH_BACKOFF_SECONDS="${MAVEN_FETCH_BACKOFF_SECONDS}" \
     bash /tmp/fetch-maven.sh /opt/maven
 
