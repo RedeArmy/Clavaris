@@ -1,0 +1,18 @@
+# TD-PROC-037: the SHA-256 of the Maven .tar.gz that scripts/fetch-maven.sh downloads, one line per
+# version: <version>=<sha256>. The version it looks up is the one in distributionUrl of
+# wrapper/maven-wrapper.properties, so bumping Maven means adding its line here.
+#
+# Why this is not a key inside maven-wrapper.properties: Dependabot rewrites that file to its own
+# three-line form when it bumps Maven and drops anything it does not know, which is how pull request
+# 363 lost the checksum and every comment on it. This file is not one it touches. A bump that arrives
+# without its line here fails scripts/check-maven-distribution.sh and fetch-maven.sh with a message
+# that says which line to add; no job ever runs a Maven that was not checked against a checksum.
+#
+# To add one (do not copy it from the pull request, derive it):
+#   curl -fsSL https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/<v>/apache-maven-<v>-bin.tar.gz | sha256sum
+# and check that against the SHA-512 Apache publishes beside the archive, which is an independent
+# host: https://archive.apache.org/dist/maven/maven-3/<v>/binaries/apache-maven-<v>-bin.tar.gz.sha512
+#
+# Older versions may stay: a line that no distributionUrl points at is harmless.
+3.10.1=810b8348f0a40f9116c202093fae007ebeabf67699bf34d81ee7e272289e085a
+3.10.2=8ba13121794243e604dbca50439f6ae649ce602675a167129556fd502947b249
