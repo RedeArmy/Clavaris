@@ -53,12 +53,29 @@ grep -q "no line '9.9.9=<64 hex digits>'" <<< "${message}" \
 fresh; rm "${work}/repo/.mvn/maven-distribution.sha256"
 expect fail "no checksum file at all"
 
-fresh; sed -i 's/^3\.10\.1=.*/3.10.1=abc123/' "${work}/repo/.mvn/maven-distribution.sha256"
-expect fail "a checksum that is not 64 hex digits"
+# The version the repository points at today, whatever it is: these two cases edit THAT version's line.
+# They used to name 3.10.1, which made them stop testing anything the day Maven was bumped (the
+# Dependabot pull request for 3.10.2 would have turned this job red because of the test itself).
+current_version() {
+    sed -n 's#^distributionUrl=.*/apache-maven-\([0-9][0-9A-Za-z.-]*\)-bin\.zip[[:space:]]*$#\1#p' \
+        "${work}/repo/.mvn/wrapper/maven-wrapper.properties" | head -n 1
+}
+
+fresh; v="$(current_version)"
+[ -n "${v}" ] || { echo "FAIL: could not read the current Maven version from the properties" >&2; failures=$((failures + 1)); }
+sed -i "s/^${v//./\\.}=.*/${v}=abc123/" "${work}/repo/.mvn/maven-distribution.sha256"
+expect fail "a checksum that is not 64 hex digits (the current version's)"
 
 # The dots in a version are literal: a line for 3x10x1 must not satisfy 3.10.1.
-fresh; sed -i 's/^3\.10\.1=/3x10x1=/' "${work}/repo/.mvn/maven-distribution.sha256"
-expect fail "a checksum line whose version only matches if a dot were a wildcard"
+fresh; v="$(current_version)"; wild="${v//./x}"
+sed -i "s/^${v//./\\.}=/${wild}=/" "${work}/repo/.mvn/maven-distribution.sha256"
+expect fail "a checksum line whose version only matches if a dot were a wildcard (${wild})"
+
+# The same two cases when the repository points at the NEXT version, which is what a Dependabot bump
+# looks like: the test must follow the version, not stay on the one it was written for.
+fresh; dependabot_bump 3.10.2; v="$(current_version)"
+sed -i "s/^${v//./\\.}=.*/${v}=abc123/" "${work}/repo/.mvn/maven-distribution.sha256"
+expect fail "a malformed checksum when the repository points at 3.10.2"
 
 fresh; printf 'distributionTarGzSha256Sum=%s\n' "$(printf '0%.0s' {1..64})" >> "${work}/repo/.mvn/wrapper/maven-wrapper.properties"
 expect fail "a checksum key of our own back in the wrapper properties, where Dependabot deletes it"
