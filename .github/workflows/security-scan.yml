@@ -87,10 +87,10 @@ jobs:
         with:
           persist-credentials: false
 
-      # v4.39.4. build-mode none reads the sources without a build, so this job needs no JDK and no Maven
+      # build-mode none reads the sources without a build, so this job needs no JDK and no Maven
       # (and no network to Maven Central, which is what made the regular pipeline fragile, TD-PROC-038).
       - name: Initialise CodeQL
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: none
@@ -105,6 +105,6 @@ jobs:
               - "**/*.min.js"
 
       - name: Analyse
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}
