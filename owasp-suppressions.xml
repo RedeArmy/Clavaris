@@ -64,4 +64,43 @@
     <cve>CVE-2026-116803</cve>
     <cve>CVE-2026-116804</cve>
   </suppress>
+  <suppress until="2027-01-31Z">
+    <notes><![CDATA[
+      Not exploitable here: CVE-2026-144292, a bypass of DOMPurify's SAFE_FOR_TEMPLATES option, in
+      the DOMPurify compiled into swagger-ui-bundle.js. Found 2026-12-06 on a pull request that did not
+      touch it: the CVE was published 2026-12-03 and the same swagger-ui-5.34.0.jar with the same
+      DOMPurify 3.4.16 passed the scan on 2026-11-25. The scanner scores it 10.0; the advisory
+      (GHSA-hrxw-jjj6-2g2j) was not confirmed against NVD, which had not analysed it when this was
+      written, so the number is probably a placeholder, as it was for the two entries above.
+
+      What the advisory describes: a nested <form> element lets a template expression ({{ ... }}) be
+      reassembled when sanitised output is parsed again, and it matters ONLY when the caller enables
+      SAFE_FOR_TEMPLATES. Fixed in DOMPurify 3.5.0 (released 2026-11-22).
+
+      Why this does not apply, checked in the bundle and not assumed: swagger-ui calls DOMPurify at
+      exactly one place (one `.sanitize(` in the whole bundle) with ADD_ATTR, FORBID_TAGS
+      ["style", "form"], ALLOW_DATA_ATTR and FORBID_ATTR, and never SAFE_FOR_TEMPLATES, whose only
+      occurrence is DOMPurify's own default (`s.SAFE_FOR_TEMPLATES || false`). It also forbids the
+      "form" tag, which is the element the bypass is built from. On top of that the bundle only runs
+      on the Swagger UI page, disabled everywhere but the "dev" profile (springdoc.swagger-ui.enabled
+      is false in application.yml and true in application-dev.yml, never used in a deployment), and
+      what it would sanitise is the description text of our own OpenAPI document.
+
+      Why there is nothing to upgrade to: no swagger-ui release carries the fix. 5.36.0, the newest
+      on Maven Central, bundles DOMPurify 3.4.17, and springdoc 3.2.1, the newest, uses swagger-ui
+      5.35.1 (also 3.4.17). Moving to either would only change which 3.4.x this matches.
+
+      Left unsuppressed on purpose: CVE-2026-140391 (the same family, fixed in 3.4.18) and
+      CVE-2026-116802 are reported as warnings and do not fail the build (below CVSS 7). If NVD scores
+      CVE-2026-140391 at 7 or more the same reasoning covers it and it can be added here;
+      CVE-2026-116802 could not be tied to DOMPurify's advisories, so nothing is claimed about it.
+
+      Self-expiring twice: the package URL matches only DOMPurify 3.4.10 to 3.4.19, all below the
+      3.5.0 fix, so the day swagger-ui ships 3.5.0 or later this stops matching; and the date above
+      brings it back for review in any case, earlier than its two neighbours because a 10.0 with a
+      published proof of concept for its sister CVE should not wait the full season.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\.(1[0-9])$</packageUrl>
+    <cve>CVE-2026-144292</cve>
+  </suppress>
 </suppressions>

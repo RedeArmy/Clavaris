@@ -55,7 +55,7 @@ services:
 
   alertmanager:
     # prom/alertmanager v0.28.1.
-    image: prom/alertmanager@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c
+    image: prom/alertmanager@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
     <<: *hardened
     pids_limit: 128
     command:
@@ -79,7 +79,7 @@ services:
       start_period: 5s
 
   redis-exporter:
-    image: oliver006/redis_exporter@sha256:f5f903fbe77571d455ede0453b084d6840bc62fc105efac001034421cab83b99
+    image: oliver006/redis_exporter@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
     <<: *hardened
     read_only: true
     pids_limit: 64
@@ -89,7 +89,7 @@ services:
     restart: unless-stopped
 
   redis-counters-exporter:
-    image: oliver006/redis_exporter@sha256:f5f903fbe77571d455ede0453b084d6840bc62fc105efac001034421cab83b99
+    image: oliver006/redis_exporter@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
     <<: *hardened
     read_only: true
     pids_limit: 64

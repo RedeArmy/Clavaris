@@ -19,7 +19,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- TD-PROC-005/CLAUDE.md §3: locked at Spring Boot 4.1 — bump to the latest 4.1.x patch
              at implementation time, not a deliberate patch-version choice of its own. -->
-        <spring-boot.version>4.1.2</spring-boot.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
         <!-- Overrides the Spring Boot BOM's own managed Testcontainers version:
              an old 1.20.4 default hardcoded Docker API 1.32 in its
              detection-phase ping, which recent Docker Engine builds (this dev
@@ -93,10 +93,10 @@
              failing the build on these, not a hypothetical — so it's pinned explicitly below until
              a Spring Boot patch release pulls the fix in the normal way. CVE-2026-56820/-56817/
              -56745/etc. (netty, up to CVSS 9.1) — fixed in netty 4.2.16.Final. -->
-        <netty.version>4.2.20.Final</netty.version>
+        <netty.version>4.2.21.Final</netty.version>
         <!-- CVE-2026-54291 (pgjdbc, CVSS 8.2 — silent SCRAM channel-binding
              downgrade, defeats MITM protection) — fixed in 42.7.12+. -->
-        <postgresql.version>42.7.14</postgresql.version>
+        <postgresql.version>42.7.15</postgresql.version>
         <!-- Tomcat CVEs land faster than this file gets revisited — 11.0.23
              (the previous pin here) fixed CVE-2026-55276/-53434/etc., but
              confirmed live that 11.0.23 itself still carries
@@ -135,7 +135,7 @@
              Supabase Storage's S3-compatible endpoint via this well-vetted client — no proprietary
              Supabase SDK dependency needed, same "build on vetted foundations" posture as every
              other external integration in this codebase. -->
-        <aws-sdk.version>2.59.7</aws-sdk.version>
+        <aws-sdk.version>2.59.16</aws-sdk.version>
         <!-- SonarCloud analysis warning, "No coverage report can be found with
              sonar.coverage.jacoco.xmlReportPaths=...": this module (clavaris-parent, packaging=pom)
              has no src/main/java of its own. DO NOT "fix" this with sonar.skip on this pom, even
@@ -443,12 +443,12 @@
                     <dependency>
                         <groupId>net.sourceforge.pmd</groupId>
                         <artifactId>pmd-core</artifactId>
-                        <version>7.29.0</version>
+                        <version>7.30.0</version>
                     </dependency>
                     <dependency>
                         <groupId>net.sourceforge.pmd</groupId>
                         <artifactId>pmd-java</artifactId>
-                        <version>7.29.0</version>
+                        <version>7.30.0</version>
                     </dependency>
                     <dependency>
                         <groupId>org.ow2.asm</groupId>

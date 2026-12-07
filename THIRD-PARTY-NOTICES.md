@@ -150,6 +150,7 @@ are in `docs/03-architecture/adr/0050-licence-review-and-redis-versus-valkey.md`
 | sdk-core | 2.59.1 | Apache-2.0 | permissive |
 | slf4j-api | 2.0.20 | MIT | permissive |
 | snakeyaml | 2.6 | Apache-2.0 | permissive |
+| snakeyaml-engine | 3.0.1 | Apache-2.0 | permissive |
 | spring-aop | 7.0.10 | Apache-2.0; BSD-3-Clause | permissive |
 | spring-aspects | 7.0.10 | Apache-2.0; BSD-3-Clause | permissive |
 | spring-beans | 7.0.10 | Apache-2.0; BSD-3-Clause | permissive |
@@ -216,8 +217,11 @@ are in `docs/03-architecture/adr/0050-licence-review-and-redis-versus-valkey.md`
 | springdoc-openapi-starter-common | 3.2.0 | Apache-2.0 | permissive |
 | springdoc-openapi-starter-webmvc-api | 3.2.0 | Apache-2.0 | permissive |
 | springdoc-openapi-starter-webmvc-ui | 3.2.0 | Apache-2.0 | permissive |
+| swagger-annotations | 3.0.0 | Apache License 2.0 | permissive |
 | swagger-annotations-jakarta | 2.2.55 | "Apache License 2.0" | permissive |
+| swagger-core | 3.0.0 | Apache License 2.0 | permissive |
 | swagger-core-jakarta | 2.2.55 | "Apache License 2.0" | permissive |
+| swagger-models | 3.0.0 | Apache License 2.0 | permissive |
 | swagger-models-jakarta | 2.2.55 | "Apache License 2.0" | permissive |
 | swagger-ui | 5.34.0 | Apache-2.0 | permissive |
 | third-party-jackson-core | 2.59.1 | Apache-2.0 | permissive |

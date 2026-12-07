@@ -41,7 +41,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/maven
-          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties', 'scripts/fetch-maven.sh') }}
+          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties', '.mvn/maven-distribution.sha256', 'scripts/fetch-maven.sh') }}
 
       - name: Fetch Maven
         if: steps.maven-dist.outputs.cache-hit != 'true'
