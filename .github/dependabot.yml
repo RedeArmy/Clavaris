@@ -36,6 +36,16 @@ updates:
       interval: "weekly"
     labels:
       - "dependencies"
+    # init and analyze are steps of the same CodeQL run and the action refuses to run when they are
+    # not the same version ("Loaded a configuration file for version X, but running version Y").
+    # Without a group Dependabot opens one pull request for each (4.39.4 to 4.39.5 gave #369 for
+    # analyze and #372 for init), and neither can pass alone, so both stayed red. One group, one
+    # pull request that moves them together.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action"
+          - "github/codeql-action/*"
 
   # TD-PROC-033: the Playwright tests' own dependencies had no update path at all.
   - package-ecosystem: "npm"
