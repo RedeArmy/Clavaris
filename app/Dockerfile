@@ -101,10 +101,17 @@ WORKDIR /app
 # CVE-2026-109518 (apt and libapt-pkg7.0, HIGH — an on-path attacker against apt's HTTP handling on
 # Debian and Ubuntu), caught the same way by CI's Trivy gate: the base image ships 3.2.0 and the
 # fix is 3.2.1ubuntu0.1. Both packages are upgraded by name and nothing else, for the reason above.
+# CVE-2026-136270 (glibc, HIGH — privilege escalation in AT_SECURE programs through the
+# OUTPUT_CHARSET environment variable) and CVE-2026-150246 (shadow-utils, HIGH — local privilege
+# escalation through a prefix symlink race), caught the same way by CI's Trivy gate: the base image
+# ships glibc 2.43-2ubuntu2.7 (fixed in 2.43-2ubuntu2.8) and shadow-utils 1:4.17.4-2ubuntu3 (fixed in
+# 1:4.17.4-2ubuntu3.2). The six affected packages — libc6, libc-bin, libc-gconv-modules-extra,
+# locales, login.defs and passwd — are upgraded by name and nothing else, for the reason above.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl ca-certificates \
     && apt-get install -y --only-upgrade \
         libssl3t64 openssl openssl-provider-legacy apt libapt-pkg7.0 \
+        libc6 libc-bin libc-gconv-modules-extra locales login.defs passwd \
     && rm -rf /var/lib/apt/lists/*
 
 # TD-SEC-021: the base Ubuntu 26.04 image (eclipse-temurin:25-jre's own base, confirmed by pulling
