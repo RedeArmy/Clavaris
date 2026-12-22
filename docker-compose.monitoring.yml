@@ -79,7 +79,7 @@ services:
       start_period: 5s
 
   redis-exporter:
-    image: oliver006/redis_exporter@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
+    image: oliver006/redis_exporter@sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9
     <<: *hardened
     read_only: true
     pids_limit: 64
@@ -89,7 +89,7 @@ services:
     restart: unless-stopped
 
   redis-counters-exporter:
-    image: oliver006/redis_exporter@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
+    image: oliver006/redis_exporter@sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9
     <<: *hardened
     read_only: true
     pids_limit: 64
